@@ -70,3 +70,9 @@ Classes with many surviving mutants:
 - engine/GameSession.java - 33/231
 - entity/MonsterAi.java - 0/141 
 - engine/UseItemCommand.java - 6/105
+
+# PIT Test Strength Results:
+- Overall Test Strength: 40% (442/1115)
+
+# Bugs
+- Five known bugs documented in BUGS.md
