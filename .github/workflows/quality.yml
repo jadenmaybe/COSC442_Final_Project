@@ -7,6 +7,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
 
     steps:
       - name: Check out the repository
@@ -24,6 +27,14 @@ jobs:
 
       - name: Run JUnit regression tests
         run: ./mvnw test
+
+      - name: Run SpotBugs analysis
+        run: ./mvnw -B spotbugs:spotbugs
+
+      - name: Upload SpotBugs SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: target/spotbugsSarif.json
 
       - name: Run PIT mutation testing
         run: ./mvnw test-compile org.pitest:pitest-maven:mutationCoverage
