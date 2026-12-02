@@ -61,4 +61,78 @@ class CombatResolverTest {
         assertTrue(goblin.effects().has(EffectType.POISONED));
         assertEquals(EffectType.POISONED, result.inflicted());
     }
+
+    @Test
+    void missDoesNotDamageOrApplyEffects() {
+        goblin.applyEffect(EffectType.SHIELDED, 5, 3);
+        AttackProfile poisonAttack = new AttackProfile(
+                100, 3, 4, DamageType.ARCANE, 0, EffectType.POISONED, 100, 5, 1, "bite");
+        ScriptedRng rng = new ScriptedRng(99);
+
+        AttackResult result = CombatResolver.resolve(player, goblin, poisonAttack, rng);
+
+        assertFalse(result.hit());
+        assertEquals(MonsterType.OFF_BY_ONE_GOBLIN.maxHp(), goblin.hp());
+        assertEquals(3, goblin.effects().magnitude(EffectType.SHIELDED));
+        assertFalse(goblin.effects().has(EffectType.POISONED));
+    }
+
+    @Test
+    void immuneDefenderTakesNoDamageOrOnHitEffect() {
+        Monster firewall = new Monster(MonsterType.FIREWALL_ELEMENTAL, new Position(2, 1), false);
+        AttackProfile fireAttack = new AttackProfile(
+                100, 3, 4, DamageType.FIRE, 0, EffectType.BURNING, 100, 5, 1, "burn");
+        ScriptedRng rng = new ScriptedRng(0, 50, 0);
+
+        AttackResult result = CombatResolver.resolve(player, firewall, fireAttack, rng);
+
+        assertTrue(result.hit());
+        assertTrue(result.immune());
+        assertEquals(MonsterType.FIREWALL_ELEMENTAL.maxHp(), firewall.hp());
+        assertFalse(firewall.effects().has(EffectType.BURNING));
+        assertNull(result.inflicted());
+    }
+
+    @Test
+    void criticalHitIgnoresArmor() {
+        AttackProfile criticalAttack = new AttackProfile(
+                100, 4, 5, DamageType.PHYSICAL, 100, null, 0, 0, 0, "strike");
+        ScriptedRng rng = new ScriptedRng(0, 0, 0);
+
+        AttackResult result = CombatResolver.resolve(player, goblin, criticalAttack, rng);
+
+        assertTrue(result.hit());
+        assertTrue(result.critical());
+        assertEquals(6, result.damage());
+        assertEquals(MonsterType.OFF_BY_ONE_GOBLIN.maxHp() - 6, goblin.hp());
+    }
+
+    @Test
+    void onHitEffectIsNotAppliedWhenEffectRollFails() {
+        AttackProfile poisonAttack = new AttackProfile(
+                100, 3, 4, DamageType.ARCANE, 0, EffectType.POISONED, 25, 5, 1, "bite");
+        ScriptedRng rng = new ScriptedRng(0, 50, 0, 99);
+
+        AttackResult result = CombatResolver.resolve(player, goblin, poisonAttack, rng);
+
+        assertTrue(result.hit());
+        assertEquals(3, result.damage());
+        assertFalse(goblin.effects().has(EffectType.POISONED));
+        assertNull(result.inflicted());
+    }
+
+    @Test
+    void shieldAbsorbsOnlyItsRemainingStrengthAndBreaks() {
+        goblin.applyEffect(EffectType.SHIELDED, 5, 2);
+        AttackProfile attack = new AttackProfile(
+                100, 3, 4, DamageType.ARCANE, 0, null, 0, 0, 0, "strike");
+        ScriptedRng rng = new ScriptedRng(0, 50, 0);
+
+        AttackResult result = CombatResolver.resolve(player, goblin, attack, rng);
+
+        assertEquals(2, result.absorbed());
+        assertEquals(1, result.damage());
+        assertFalse(goblin.effects().has(EffectType.SHIELDED));
+        assertEquals(MonsterType.OFF_BY_ONE_GOBLIN.maxHp() - 1, goblin.hp());
+    }
 }
