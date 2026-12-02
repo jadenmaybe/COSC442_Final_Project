@@ -74,5 +74,8 @@ Classes with many surviving mutants:
 # PIT Test Strength Results:
 - Overall Test Strength: 40% (442/1115)
 
+# SpotBugs Results:
+- 48 SpotBugs findings
+
 # Bugs
 - Five known bugs documented in BUGS.md

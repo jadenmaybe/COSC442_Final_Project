@@ -45,4 +45,304 @@ class GameSessionTest {
         assertEquals(Terrain.DOOR_OPEN, game.floor().terrainAt(new Position(3, 1)));
         assertEquals(new Position(2, 1), game.player().position());
     }
+
+    @Test
+    void testAchievements() {
+
+    }
+
+    @Test
+    void testAddMonster() {
+
+    }
+
+    @Test
+    void testBuy() {
+
+    }
+
+    @Test
+    void testChangeFloor() {
+
+    }
+
+    @Test
+    void testChoosePerk() {
+
+    }
+
+    @Test
+    void testCloseShop() {
+
+    }
+
+    @Test
+    void testCompanion() {
+
+    }
+
+    @Test
+    void testCompanionKnockedOut() {
+
+    }
+
+    @Test
+    void testContents() {
+
+    }
+
+    @Test
+    void testCurrentFloor() {
+
+    }
+
+    @Test
+    void testDeepestDepth() {
+
+    }
+
+    @Test
+    void testDeepestReached() {
+
+    }
+
+    @Test
+    void testDepth() {
+
+    }
+
+    @Test
+    void testDescribe() {
+
+    }
+
+    @Test
+    void testDifficulty() {
+
+    }
+
+    @Test
+    void testEndGame() {
+
+    }
+
+    @Test
+    void testEvents() {
+
+    }
+
+    @Test
+    void testFloor() {
+
+    }
+
+    @Test
+    void testIdentification() {
+
+    }
+
+    @Test
+    void testIsCompanionResting() {
+
+    }
+
+    @Test
+    void testIsOccupied() {
+
+    }
+
+    @Test
+    void testIsShopOpen() {
+
+    }
+
+    @Test
+    void testIsTutorial() {
+
+    }
+
+    @Test
+    void testItemGenerator() {
+
+    }
+
+    @Test
+    void testItemsAt() {
+
+    }
+
+    @Test
+    void testKillMonster() {
+
+    }
+
+    @Test
+    void testLivingBoss() {
+
+    }
+
+    @Test
+    void testMessage() {
+
+    }
+
+    @Test
+    void testMessageIfVisible() {
+
+    }
+
+    @Test
+    void testMessages() {
+
+    }
+
+    @Test
+    void testMonsterAt() {
+
+    }
+
+    @Test
+    void testMonsters() {
+
+    }
+
+    @Test
+    void testMoveCreature() {
+
+    }
+
+    @Test
+    void testNpcAt() {
+
+    }
+
+    @Test
+    void testOpenShop() {
+
+    }
+
+    @Test
+    void testPhase() {
+
+    }
+
+    @Test
+    void testPlaceItem() {
+
+    }
+
+    @Test
+    void testPlayer() {
+
+    }
+
+    @Test
+    void testPlayerKilled() {
+
+    }
+
+    @Test
+    void testPublish() {
+
+    }
+
+    @Test
+    void testQuests() {
+
+    }
+
+    @Test
+    void testRecording() {
+
+    }
+
+    @Test
+    void testRecruitCompanion() {
+
+    }
+
+    @Test
+    void testRefreshVisibility() {
+
+    }
+
+    @Test
+    void testRender() {
+
+    }
+
+    @Test
+    void testReportEffects() {
+
+    }
+
+    @Test
+    void testRng() {
+
+    }
+
+    @Test
+    void testScheduler() {
+
+    }
+
+    @Test
+    void testSeed() {
+
+    }
+
+    @Test
+    void testSell() {
+
+    }
+
+    @Test
+    void testSetRng() {
+
+    }
+
+    @Test
+    void testSetSightRadius() {
+
+    }
+
+    @Test
+    void testShop() {
+
+    }
+
+    @Test
+    void testSightRadius() {
+
+    }
+
+    @Test
+    void testSignal() {
+
+    }
+
+    @Test
+    void testStats() {
+
+    }
+
+    @Test
+    void testSubmit() {
+
+    }
+
+    @Test
+    void testTurn() {
+
+    }
+
+    @Test
+    void testVisitedDepths() {
+
+    }
+
+    @Test
+    void testVisitedFloor() {
+
+    }
 }
