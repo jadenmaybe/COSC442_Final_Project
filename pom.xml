@@ -14,6 +14,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>21.0.13</javafx.version>
         <junit.version>5.14.4</junit.version>
+        <jazzer.version>0.30.0</jazzer.version>
         <main.class>edu.towson.cosc442.halls7800.app.Launcher</main.class>
         <!-- Run seed passed to the game: ./mvnw javafx:run -Dseed=42 -->
         <seed>random</seed>
@@ -42,6 +43,12 @@
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.code-intelligence</groupId>
+            <artifactId>jazzer-junit</artifactId>
+            <version>${jazzer.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
