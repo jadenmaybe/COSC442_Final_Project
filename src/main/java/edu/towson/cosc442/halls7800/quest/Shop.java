@@ -99,6 +99,9 @@ public class Shop {
         if (player.gold() < price) {
             return "\"That's " + price + " gold. Come back when the purse is heavier.\"";
         }
+        if (!player.inventory().canAdd(item)) {
+            return "\"Your pack's full. Even I can't fit more in there.\"";
+        }
         player.spendGold(price);
         stock.remove(index);
         id.identify(item);
