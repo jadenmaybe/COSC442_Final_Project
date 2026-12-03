@@ -42,15 +42,17 @@ The build also declares these plugins:
 
 ### Jazzer fuzz testing
 
-Jazzer's JUnit integration is available as a test dependency, but this project does not yet have
-any fuzz-test targets. Regular `./mvnw test` runs do not generate fuzz inputs. Once a test has been
-added with Jazzer's JUnit `@FuzzTest` annotation, use the commands below to actively fuzz it.
+Jazzer fuzz targets cover high-score parsing, run-record parsing, and command-token decoding.
+Regular `./mvnw test` runs execute these targets in regression mode and do not generate new fuzz
+inputs. Use the commands below to actively fuzz a target.
 
 macOS / Linux:
 
 ```bash
 JAZZER_FUZZ=1 ./mvnw "-Dtest=HighScoreTableFuzzTest#arbitraryScoreTableTextPreservesParserInvariants" test
 JAZZER_FUZZ=1 ./mvnw "-Dtest=HighScoreTableFuzzTest#arbitraryEntryLineIsRejectedOrCanBeSerializedAgain" test
+JAZZER_FUZZ=1 ./mvnw "-Dtest=ReplayRunnerFuzzTest#arbitraryRunRecordTextIsRejectedOrRoundTrips" test
+JAZZER_FUZZ=1 ./mvnw "-Dtest=CommandCodecFuzzTest#arbitraryTokensAreRejectedOrDecodeToStableCommands" test
 ```
 
 Windows PowerShell:
@@ -60,6 +62,8 @@ try {
     $env:JAZZER_FUZZ = "1"
     .\mvnw.cmd "-Dtest=HighScoreTableFuzzTest#arbitraryScoreTableTextPreservesParserInvariants" test
     .\mvnw.cmd "-Dtest=HighScoreTableFuzzTest#arbitraryEntryLineIsRejectedOrCanBeSerializedAgain" test
+    .\mvnw.cmd "-Dtest=ReplayRunnerFuzzTest#arbitraryRunRecordTextIsRejectedOrRoundTrips" test
+    .\mvnw.cmd "-Dtest=CommandCodecFuzzTest#arbitraryTokensAreRejectedOrDecodeToStableCommands" test
 } finally {
     Remove-Item Env:JAZZER_FUZZ -ErrorAction SilentlyContinue
 }

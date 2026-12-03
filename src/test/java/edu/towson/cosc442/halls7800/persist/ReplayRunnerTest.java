@@ -2,7 +2,9 @@ package edu.towson.cosc442.halls7800.persist;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.engine.CommandCodec;
@@ -11,9 +13,12 @@ import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.engine.MoveCommand;
 import edu.towson.cosc442.halls7800.engine.SearchCommand;
 import edu.towson.cosc442.halls7800.engine.WaitCommand;
+import edu.towson.cosc442.halls7800.entity.Npc;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.gen.GameFactory;
+import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.world.Direction;
+import edu.towson.cosc442.halls7800.world.Pathfinder;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Trap;
 import java.util.List;
@@ -33,9 +38,7 @@ class ReplayRunnerTest {
         RunRecord saved = RunRecord.parse(RunRecord.of(original).toText());
         GameSession restored = ReplayRunner.replay(saved);
 
-        assertEquals(original.turn(), restored.turn());
-        assertEquals(original.player().position(), restored.player().position());
-        assertEquals(original.render(), restored.render());
+        assertEquivalentState(original, restored);
     }
 
     @Test
@@ -53,19 +56,65 @@ class ReplayRunnerTest {
         expected.submit(new SearchCommand());
         GameSession prefix = ReplayRunner.replay(record, 2);
 
-        assertEquals(expected.turn(), prefix.turn());
-        assertEquals(expected.depth(), prefix.depth());
-        assertEquals(expected.player().position(), prefix.player().position());
-        assertEquals(expected.player().hp(), prefix.player().hp());
-        assertEquals(expected.render(), prefix.render());
+        assertEquivalentState(expected, prefix);
+    }
+
+    @Test
+    void emptyRecordReplaysTheInitialGameState() {
+        RunRecord record = new RunRecord(2025L, Difficulty.GRADUATE, "Ada", List.of());
+        GameSession initial = GameFactory.newGame(record.seed(), record.playerName(), record.difficulty());
+
+        assertEquivalentState(initial, ReplayRunner.replay(record));
+    }
+
+    @Test
+    void zeroAndNegativePrefixesReplayNoActions() {
+        RunRecord record = new RunRecord(
+                2025L, Difficulty.GRADUATE, "Ada", List.of(new WaitCommand().encode()));
+        GameSession initial = GameFactory.newGame(record.seed(), record.playerName(), record.difficulty());
+
+        assertEquivalentState(initial, ReplayRunner.replay(record, 0));
+        assertEquivalentState(initial, ReplayRunner.replay(record, -1));
+    }
+
+    @Test
+    void prefixLongerThanRecordReplaysTheWholeRecord() {
+        RunRecord record = new RunRecord(
+                2025L, Difficulty.GRADUATE, "Ada",
+                List.of(new WaitCommand().encode(), new SearchCommand().encode()));
+
+        assertEquivalentState(ReplayRunner.replay(record),
+                ReplayRunner.replay(record, record.actions().size() + 1));
     }
 
     @Test
     void rejectsUnknownRecordedAction() {
         RunRecord record = new RunRecord(
-                2025L, Difficulty.GRADUATE, "Ada", List.of("NOT_A_COMMAND"));
+                2025L, Difficulty.GRADUATE, "Ada",
+                List.of(new WaitCommand().encode(), "NOT_A_COMMAND"));
 
         assertThrows(IllegalArgumentException.class, () -> ReplayRunner.replay(record));
+    }
+
+    @Test
+    void replaysShopMenuActionsAfterTheRecordedInteraction() {
+        GameSession original = GameFactory.newGame(2026L, "Ada", Difficulty.GRADUATE);
+        openShop(original);
+        int goldBeforeSale = original.player().gold();
+        original.sell(2);
+        original.closeShop();
+
+        assertTrue(original.player().gold() > goldBeforeSale);
+        assertTrue(original.recording().contains("SELL:2"));
+        assertTrue(original.recording().contains("SHOP:CLOSE"));
+
+        RunRecord saved = RunRecord.parse(RunRecord.of(original).toText());
+        GameSession restored = ReplayRunner.replay(saved);
+
+        assertEquivalentState(original, restored);
+        assertEquals(itemSummaries(original, original.shop().stock()),
+                itemSummaries(restored, restored.shop().stock()));
+        assertFalse(restored.isShopOpen());
     }
 
     @Test
@@ -86,6 +135,74 @@ class ReplayRunnerTest {
         assertEquals(original.player().effects().has(EffectType.STUNNED),
                 restored.player().effects().has(EffectType.STUNNED));
         assertFalse(restored.player().effects().has(EffectType.STUNNED));
+    }
+
+    private static void openShop(GameSession game) {
+        Npc shopkeeper = game.contents().npcs().stream()
+                .filter(npc -> npc.role() == Npc.Role.TINKERER)
+                .findFirst()
+                .orElseThrow();
+        Position start = game.player().position();
+        Position approach = null;
+        List<Position> path = List.of();
+        for (Direction direction : Direction.values()) {
+            Position candidate = shopkeeper.position().step(direction);
+            if (!game.floor().isPassable(candidate) || game.isOccupied(candidate)) {
+                continue;
+            }
+            List<Position> candidatePath = Pathfinder.findPath(
+                    game.floor(), start, candidate, true, game::isOccupied);
+            if (start.equals(candidate) || !candidatePath.isEmpty()) {
+                approach = candidate;
+                path = candidatePath;
+                break;
+            }
+        }
+
+        assertNotNull(approach, "the Atrium shopkeeper should be reachable");
+        for (Position step : path) {
+            Direction direction = Direction.toward(game.player().position(), step).orElseThrow();
+            assertTrue(game.submit(new MoveCommand(direction)).performed());
+            if (!game.player().position().equals(step)) {
+                assertTrue(game.submit(new MoveCommand(direction)).performed());
+            }
+            assertEquals(step, game.player().position());
+        }
+        assertEquals(approach, game.player().position());
+        Direction talkDirection = Direction.toward(approach, shopkeeper.position()).orElseThrow();
+        assertTrue(game.submit(new MoveCommand(talkDirection)).performed());
+        assertTrue(game.isShopOpen(), "shopkeeper=" + shopkeeper.position()
+                + ", player=" + game.player().position() + ", recording=" + game.recording());
+    }
+
+    private static void assertEquivalentState(GameSession expected, GameSession actual) {
+        assertEquals(expected.seed(), actual.seed());
+        assertEquals(expected.difficulty(), actual.difficulty());
+        assertEquals(expected.phase(), actual.phase());
+        assertEquals(expected.turn(), actual.turn());
+        assertEquals(expected.depth(), actual.depth());
+        assertEquals(expected.player().position(), actual.player().position());
+        assertEquals(expected.player().hp(), actual.player().hp());
+        assertEquals(expected.player().maxHp(), actual.player().maxHp());
+        assertEquals(expected.player().gold(), actual.player().gold());
+        assertEquals(inventorySummary(expected), inventorySummary(actual));
+        for (EffectType effect : EffectType.values()) {
+            assertEquals(expected.player().effects().has(effect), actual.player().effects().has(effect));
+            assertEquals(expected.player().effects().remaining(effect), actual.player().effects().remaining(effect));
+            assertEquals(expected.player().effects().magnitude(effect), actual.player().effects().magnitude(effect));
+        }
+        assertEquals(expected.recording(), actual.recording());
+        assertEquals(expected.render(), actual.render());
+    }
+
+    private static List<String> inventorySummary(GameSession game) {
+        return itemSummaries(game, game.player().inventory().items());
+    }
+
+    private static List<String> itemSummaries(GameSession game, List<Item> items) {
+        return items.stream()
+                .map(item -> item.name(game.identification()) + ":" + item.quantity())
+                .toList();
     }
 
     private GameSession newSnareGame() {
