@@ -40,6 +40,42 @@ The build also declares these plugins:
 ./mvnw compile spotbugs:spotbugs spotbugs:gui     # SpotBugs
 ```
 
+### Jazzer fuzz testing
+
+Jazzer's JUnit integration is available as a test dependency, but this project does not yet have
+any fuzz-test targets. Regular `./mvnw test` runs do not generate fuzz inputs. Once a test has been
+added with Jazzer's JUnit `@FuzzTest` annotation, use the commands below to actively fuzz it.
+
+macOS / Linux:
+
+```bash
+JAZZER_FUZZ=1 ./mvnw "-Dtest=HighScoreTableFuzzTest#arbitraryScoreTableTextPreservesParserInvariants" test
+JAZZER_FUZZ=1 ./mvnw "-Dtest=HighScoreTableFuzzTest#arbitraryEntryLineIsRejectedOrCanBeSerializedAgain" test
+```
+
+Windows PowerShell:
+
+```powershell
+try {
+    $env:JAZZER_FUZZ = "1"
+    .\mvnw.cmd "-Dtest=HighScoreTableFuzzTest#arbitraryScoreTableTextPreservesParserInvariants" test
+    .\mvnw.cmd "-Dtest=HighScoreTableFuzzTest#arbitraryEntryLineIsRejectedOrCanBeSerializedAgain" test
+} finally {
+    Remove-Item Env:JAZZER_FUZZ -ErrorAction SilentlyContinue
+}
+```
+
+Each target has a five-second fuzzing limit. The environment variable enables active fuzzing only
+for these commands; the PowerShell cleanup prevents it from affecting later Maven runs in the same
+terminal. Without `JAZZER_FUZZ=1`, Jazzer runs in regression mode and replays saved failure inputs
+rather than generating new ones.
+
+Jazzer saves inputs that discover new coverage in `.cifuzz-corpus/` and saves crashing inputs as
+regression cases under `src/test/resources/`. Keep useful crash cases so normal test runs can
+prevent regressions; generated corpus data can be retained separately as needed. See the
+[Jazzer documentation](https://github.com/CodeIntelligenceTesting/jazzer/blob/main/README.md) for
+details.
+
 A GitHub Actions workflow in `.github/workflows/quality.yml` builds the project and runs the tests on
 every push and pull request.
 
