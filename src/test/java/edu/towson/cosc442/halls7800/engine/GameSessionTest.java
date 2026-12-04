@@ -1,14 +1,28 @@
 package edu.towson.cosc442.halls7800.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.effect.EffectType;
+import edu.towson.cosc442.halls7800.entity.Monster;
+import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
+import edu.towson.cosc442.halls7800.item.Food;
+import edu.towson.cosc442.halls7800.item.Gold;
+import edu.towson.cosc442.halls7800.item.Item;
+import edu.towson.cosc442.halls7800.progression.Perk;
+import edu.towson.cosc442.halls7800.quest.Shop;
+import edu.towson.cosc442.halls7800.util.RandomStream;
 import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
 import edu.towson.cosc442.halls7800.world.Trap;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -63,302 +77,125 @@ class GameSessionTest {
     }
 
     @Test
-    void testAchievements() {
+    void changingFloorsPreservesPreviouslyVisitedFloorContents() {
+        game.changeFloor(1);
+        Position itemPosition = new Position(3, 1);
+        Item item = new Gold(5);
+        game.placeItem(itemPosition, item);
+        var visitedFloor = game.floor();
 
+        game.changeFloor(0);
+        game.changeFloor(1);
+
+        assertSame(visitedFloor, game.floor());
+        assertEquals(1, game.depth());
+        assertTrue(game.itemsAt(itemPosition).contains(item));
     }
 
     @Test
-    void testAddMonster() {
-
+    void changingToAnUnavailableFloorIsRejectedWithoutChangingDepth() {
+        assertThrows(IllegalArgumentException.class, () -> game.changeFloor(-1));
+        assertThrows(IllegalArgumentException.class, () -> game.changeFloor(game.deepestDepth() + 1));
+        assertEquals(0, game.depth());
     }
 
     @Test
-    void testBuy() {
+    void addingMonsterRejectsOccupiedAndImpassablePositions() {
+        Monster onPlayer = new Monster(MonsterType.OFF_BY_ONE_GOBLIN, game.player().position(), false);
+        Monster inWall = new Monster(MonsterType.OFF_BY_ONE_GOBLIN, new Position(0, 0), false);
 
+        assertThrows(IllegalArgumentException.class, () -> game.addMonster(onPlayer));
+        assertThrows(IllegalArgumentException.class, () -> game.addMonster(inWall));
     }
 
     @Test
-    void testChangeFloor() {
+    void killingMonsterRemovesItFromFloorAndScheduler() {
+        Monster monster = new Monster(MonsterType.OFF_BY_ONE_GOBLIN, new Position(4, 1), false);
+        game.addMonster(monster);
+        monster.takeDamage(monster.hp());
 
+        game.killMonster(monster, null);
+
+        assertFalse(game.monsters().contains(monster));
+        assertFalse(game.scheduler().contains(monster));
     }
 
     @Test
-    void testChoosePerk() {
+    void rejectedMoveDoesNotAdvanceTurn() {
+        var result = game.submit(new MoveCommand(Direction.NORTH));
 
+        assertFalse(result.performed());
+        assertEquals(0, game.turn());
+        assertEquals(new Position(1, 1), game.player().position());
     }
 
     @Test
-    void testCloseShop() {
+    void movingOverGoldCollectsItAndPublishesPickupEvent() {
+        Position goldPosition = new Position(2, 1);
+        List<GameEvent> events = new ArrayList<>();
+        game.events().subscribe(events::add);
+        game.placeItem(goldPosition, new Gold(7));
 
+        game.submit(new MoveCommand(Direction.EAST));
+
+        assertEquals(7, game.player().gold());
+        assertEquals(7, game.stats().goldCollected());
+        assertTrue(game.itemsAt(goldPosition).isEmpty());
+        assertTrue(events.stream().anyMatch(event -> event.type() == GameEvent.Type.GOLD_PICKED_UP));
     }
 
     @Test
-    void testCompanion() {
+    void companionCanBeRecruitedOnlyOnceAndKnockoutSendsItResting() {
+        assertTrue(game.recruitCompanion());
+        assertFalse(game.recruitCompanion());
+        assertNotNull(game.companion());
 
+        game.companionKnockedOut();
+
+        assertNull(game.companion());
+        assertTrue(game.isCompanionResting());
     }
 
     @Test
-    void testCompanionKnockedOut() {
+    void shopPurchasesAndSalesAreRecordedWithoutAdvancingTurns() {
+        Item item = game.shop().stock().get(0);
+        game.player().addGold(Shop.buyPrice(item));
+        Item ration = new Food(Food.Kind.TRAIL_RATION, 1);
+        assertTrue(game.player().inventory().add(ration));
+        int rationSlot = game.player().inventory().indexOf(ration);
+        game.openShop();
 
+        game.sell(rationSlot);
+        game.buy(0);
+        game.closeShop();
+
+        assertEquals(0, game.turn());
+        assertEquals(List.of("SELL:" + rationSlot, "BUY:0", "SHOP:CLOSE"), game.recording());
     }
 
     @Test
-    void testContents() {
+    void perkChoiceIsRecordedWithoutAdvancingTurns() {
+        game.player().gainExperience(20, game.rng(RandomStream.EFFECTS));
+        Perk chosen = game.player().perkChoices().get(0);
 
+        assertTrue(game.choosePerk(chosen));
+
+        assertTrue(game.player().hasPerk(chosen));
+        assertEquals(List.of("PERK:" + chosen.name()), game.recording());
+        assertEquals(0, game.turn());
     }
 
     @Test
-    void testCurrentFloor() {
-
-    }
-
-    @Test
-    void testDeepestDepth() {
-
-    }
-
-    @Test
-    void testDeepestReached() {
-
-    }
-
-    @Test
-    void testDepth() {
-
-    }
-
-    @Test
-    void testDescribe() {
-
-    }
-
-    @Test
-    void testDifficulty() {
-
-    }
-
-    @Test
-    void testEndGame() {
-
-    }
-
-    @Test
-    void testEvents() {
-
-    }
-
-    @Test
-    void testFloor() {
-
-    }
-
-    @Test
-    void testIdentification() {
-
-    }
-
-    @Test
-    void testIsCompanionResting() {
-
-    }
-
-    @Test
-    void testIsOccupied() {
-
-    }
-
-    @Test
-    void testIsShopOpen() {
-
-    }
-
-    @Test
-    void testIsTutorial() {
-
-    }
-
-    @Test
-    void testItemGenerator() {
-
-    }
-
-    @Test
-    void testItemsAt() {
-
-    }
-
-    @Test
-    void testKillMonster() {
-
-    }
-
-    @Test
-    void testLivingBoss() {
-
-    }
-
-    @Test
-    void testMessage() {
-
-    }
-
-    @Test
-    void testMessageIfVisible() {
-
-    }
-
-    @Test
-    void testMessages() {
-
-    }
-
-    @Test
-    void testMonsterAt() {
-
-    }
-
-    @Test
-    void testMonsters() {
-
-    }
-
-    @Test
-    void testMoveCreature() {
-
-    }
-
-    @Test
-    void testNpcAt() {
-
-    }
-
-    @Test
-    void testOpenShop() {
-
-    }
-
-    @Test
-    void testPhase() {
-
-    }
-
-    @Test
-    void testPlaceItem() {
-
-    }
-
-    @Test
-    void testPlayer() {
-
-    }
-
-    @Test
-    void testPlayerKilled() {
-
-    }
-
-    @Test
-    void testPublish() {
-
-    }
-
-    @Test
-    void testQuests() {
-
-    }
-
-    @Test
-    void testRecording() {
-
-    }
-
-    @Test
-    void testRecruitCompanion() {
-
-    }
-
-    @Test
-    void testRefreshVisibility() {
-
-    }
-
-    @Test
-    void testRender() {
-
-    }
-
-    @Test
-    void testReportEffects() {
-
-    }
-
-    @Test
-    void testRng() {
-
-    }
-
-    @Test
-    void testScheduler() {
-
-    }
-
-    @Test
-    void testSeed() {
-
-    }
-
-    @Test
-    void testSell() {
-
-    }
-
-    @Test
-    void testSetRng() {
-
-    }
-
-    @Test
-    void testSetSightRadius() {
-
-    }
-
-    @Test
-    void testShop() {
-
-    }
-
-    @Test
-    void testSightRadius() {
-
-    }
-
-    @Test
-    void testSignal() {
-
-    }
-
-    @Test
-    void testStats() {
-
-    }
-
-    @Test
-    void testSubmit() {
-
-    }
-
-    @Test
-    void testTurn() {
-
-    }
-
-    @Test
-    void testVisitedDepths() {
-
-    }
-
-    @Test
-    void testVisitedFloor() {
-
+    void endingRunPublishesGameOverAndRejectsLaterCommands() {
+        List<GameEvent> events = new ArrayList<>();
+        game.events().subscribe(events::add);
+
+        game.endGame(GamePhase.VICTORY, "Victory!");
+        var result = game.submit(new WaitCommand());
+
+        assertEquals(GamePhase.VICTORY, game.phase());
+        assertFalse(result.performed());
+        assertEquals(0, game.turn());
+        assertTrue(events.stream().anyMatch(event -> event.type() == GameEvent.Type.GAME_OVER));
     }
 }
