@@ -162,7 +162,7 @@ public class GameSession {
      */
     private void endPlayerTurn(int cost) {
         turn++;
-        reportEffects(player, player.effects().tick(player, floor.terrainAt(player.position())));
+        reportEffects(player, player.tickEffects(floor.terrainAt(player.position())));
         for (Wand wand : player.inventory().ofType(Wand.class)) {
             wand.tickRecharge();
         }

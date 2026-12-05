@@ -28,6 +28,52 @@ public class EffectManager {
     }
 
     private final Map<EffectType, StatusEffect> active = new EnumMap<>(EffectType.class);
+    private final EffectView view = new EffectView() {
+        @Override
+        public boolean has(EffectType type) {
+            return EffectManager.this.has(type);
+        }
+
+        @Override
+        public int magnitude(EffectType type) {
+            return EffectManager.this.magnitude(type);
+        }
+
+        @Override
+        public int remaining(EffectType type) {
+            return EffectManager.this.remaining(type);
+        }
+
+        @Override
+        public int modifyActionCost(int baseCost) {
+            return EffectManager.this.modifyActionCost(baseCost);
+        }
+
+        @Override
+        public int accuracyModifier() {
+            return EffectManager.this.accuracyModifier();
+        }
+
+        @Override
+        public int damagePercent() {
+            return EffectManager.this.damagePercent();
+        }
+
+        @Override
+        public List<StatusEffect> active() {
+            return EffectManager.this.active();
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return EffectManager.this.isEmpty();
+        }
+    };
+
+    /** @return a read-only view that reflects this manager's current state */
+    public EffectView view() {
+        return view;
+    }
 
     /**
      * Applies an effect, combining it with any existing effect of the same type according to the

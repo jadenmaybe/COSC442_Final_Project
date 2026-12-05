@@ -65,7 +65,7 @@ public final class MonsterAi {
         Rng rng = session.rng(RandomStream.AI);
         Floor floor = session.floor();
 
-        session.reportEffects(monster, monster.effects().tick(monster, floor.terrainAt(monster.position())));
+        session.reportEffects(monster, monster.tickEffects(floor.terrainAt(monster.position())));
         if (!monster.isAlive()) {
             session.killMonster(monster, null);
             return cost;

@@ -42,7 +42,7 @@ public final class CompanionAi {
         int cost = doc.actionCost();
         Floor floor = session.floor();
         doc.syncLevel(session.player().level());
-        session.reportEffects(doc, doc.effects().tick(doc, floor.terrainAt(doc.position())));
+        session.reportEffects(doc, doc.tickEffects(floor.terrainAt(doc.position())));
         if (!doc.isAlive()) {
             session.companionKnockedOut();
             return cost;

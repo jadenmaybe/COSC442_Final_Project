@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import edu.towson.cosc442.halls7800.effect.EffectManager;
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.MonsterType;
@@ -89,8 +90,18 @@ class CombatResolverTest {
         assertTrue(result.hit());
         assertTrue(result.immune());
         assertEquals(MonsterType.FIREWALL_ELEMENTAL.maxHp(), firewall.hp());
+        assertFalse((Object) firewall.effects() instanceof EffectManager);
         assertFalse(firewall.effects().has(EffectType.BURNING));
         assertNull(result.inflicted());
+    }
+
+    @Test
+    void creatureEffectsViewCannotBeUsedToBypassImmunity() {
+        Monster firewall = new Monster(MonsterType.FIREWALL_ELEMENTAL, new Position(2, 1), false);
+
+        assertFalse(EffectManager.class.isInstance(firewall.effects()));
+        assertEquals(EffectManager.Outcome.RESISTED, firewall.applyEffect(EffectType.BURNING, 5, 1));
+        assertFalse(firewall.effects().has(EffectType.BURNING));
     }
 
     @Test

@@ -75,8 +75,7 @@ public final class CombatResolver {
         if (defender.isImmuneTo(attack.damageType())) {
             return new AttackResult(true, critical, 0, 0, true, false, null);
         }
-        EffectManager defenderEffects = defender.effects();
-        int afterShield = defenderEffects.absorb(damage);
+        int afterShield = defender.absorbDamageWithShield(damage);
         int absorbed = damage - afterShield;
         int dealt = defender.takeDamage(afterShield);
 

@@ -4,9 +4,12 @@ import edu.towson.cosc442.halls7800.combat.AttackProfile;
 import edu.towson.cosc442.halls7800.combat.DamageType;
 import edu.towson.cosc442.halls7800.effect.EffectManager;
 import edu.towson.cosc442.halls7800.effect.EffectType;
+import edu.towson.cosc442.halls7800.effect.EffectView;
 import edu.towson.cosc442.halls7800.engine.Actor;
 import edu.towson.cosc442.halls7800.engine.GameRules;
 import edu.towson.cosc442.halls7800.world.Position;
+import edu.towson.cosc442.halls7800.world.Terrain;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -26,6 +29,7 @@ public abstract class Creature extends Actor {
     private int baseArmor;
     private int baseActionCost = GameRules.NORMAL_ACTION_COST;
     private final EffectManager effects = new EffectManager();
+    private final EffectView effectView = effects.view();
 
     /**
      * @param name display name (lower case for monsters, e.g. "giant rat")
@@ -199,9 +203,39 @@ public abstract class Creature extends Actor {
 
     // ----- effects -----
 
-    /** @return this creature's status effects */
-    public EffectManager effects() {
-        return effects;
+    /** @return a read-only view of this creature's status effects */
+    public EffectView effects() {
+        return effectView;
+    }
+
+    /**
+     * Advances active effects for this creature.
+     *
+     * @param standingOn terrain under the creature
+     * @return messages describing what happened
+     */
+    public List<String> tickEffects(Terrain standingOn) {
+        return effects.tick(this, standingOn);
+    }
+
+    /**
+     * Lets an active shield absorb incoming damage.
+     *
+     * @param damage incoming damage
+     * @return damage remaining after the shield
+     */
+    public int absorbDamageWithShield(int damage) {
+        return effects.absorb(damage);
+    }
+
+    /** @return {@code true} if the specified effect was active and removed */
+    public boolean removeEffect(EffectType type) {
+        return effects.remove(type);
+    }
+
+    /** @return the number of harmful effects removed */
+    public int cureHarmfulEffects() {
+        return effects.cureHarmful();
     }
 
     /**
