@@ -349,7 +349,7 @@ final class TileRenderer {
         }
     }
 
-    /** Draws Doc the tiger cub: a gold face with ears and stripes, and a health bar when hurt. */
+    /** Draws the tiger cub: a gold face with ears and stripes, and a health bar when hurt. */
     static void drawCompanion(GraphicsContext g, Companion doc, double x, double y, double s) {
         shadow(g, x, y, s);
         drawTigerFace(g, x, y, s, Color.web("#f2a93b"));

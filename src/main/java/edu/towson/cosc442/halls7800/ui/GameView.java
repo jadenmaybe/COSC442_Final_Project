@@ -315,8 +315,10 @@ public class GameView extends BorderPane implements Screen {
                 .append(player.meleeAttack().maxDamage()).append("  Armor ").append(player.armor())
                 .append("\nKills   ").append(player.kills())
                 .append(session.companion() != null
-                        ? "\nDoc     " + session.companion().hp() + " / " + session.companion().maxHp()
-                        : session.isCompanionResting() ? "\nDoc     resting in the Atrium" : "")
+                        ? "\n" + session.companionName() + "     " + session.companion().hp() + " / "
+                                + session.companion().maxHp()
+                        : session.isCompanionResting()
+                                ? "\n" + session.companionName() + "     resting in the Atrium" : "")
                 .append("\nTurn    ").append(session.turn())
                 .append("\nSeed    ").append(session.seed());
         if (player.hunger() != Player.Hunger.FED) {
@@ -492,10 +494,10 @@ public class GameView extends BorderPane implements Screen {
 
     private void drawHelp(GraphicsContext g, double width, double height) {
         if (showSymbols) {
-            SymbolLegend.draw(g, width, height);
+            SymbolLegend.draw(g, width, height, session.companionName());
         } else {
             drawPanel(g, width, height, "CONTROLS   (Tab: symbols, Esc: close)",
-                    List.of(InputMapper.CONTROLS.split("\n")));
+                    List.of(InputMapper.controls(session.companionName()).split("\n")));
         }
     }
 

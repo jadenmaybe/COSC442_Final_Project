@@ -9,12 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.effect.EffectType;
+import edu.towson.cosc442.halls7800.entity.Companion;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.item.Food;
 import edu.towson.cosc442.halls7800.item.Gold;
 import edu.towson.cosc442.halls7800.item.Item;
+import edu.towson.cosc442.halls7800.item.Weapon;
 import edu.towson.cosc442.halls7800.progression.Perk;
 import edu.towson.cosc442.halls7800.quest.Shop;
 import edu.towson.cosc442.halls7800.util.RandomStream;
@@ -33,16 +35,7 @@ class GameSessionTest {
 
     @BeforeEach
     void setUp() {
-        FixedFloorSource source = new FixedFloorSource()
-                .add("Hub",
-                        "#######",
-                        "#@.+.>#",
-                        "#######")
-                .add("Below",
-                        "#####",
-                        "#<..#",
-                        "#####");
-        game = new GameSession(1L, source, "Tester");
+        game = newGame("Tester", Difficulty.UNDERGRADUATE);
     }
 
     @Test
@@ -157,6 +150,59 @@ class GameSessionTest {
     }
 
     @Test
+    void shifuEasterEggIsCaseInsensitiveAndWorksOnUndergraduateAndGraduate() {
+        for (Difficulty difficulty : List.of(Difficulty.UNDERGRADUATE, Difficulty.GRADUATE)) {
+            GameSession shifu = newGame("sHiFu", difficulty);
+            Weapon staff = shifu.player().weapon();
+
+            assertEquals(Weapon.Kind.SPEAR, staff.kind());
+            assertEquals(1, staff.upgrade());
+            assertEquals("+1 staff", staff.name(shifu.identification()));
+            assertEquals(4, staff.profile(shifu.player().accuracy()).minDamage());
+            assertEquals(9, staff.profile(shifu.player().accuracy()).maxDamage());
+
+            assertTrue(shifu.recruitCompanion());
+            assertEquals("Tigress", shifu.companion().name());
+            assertEquals(35, shifu.companion().maxHp());
+            assertEquals(5, shifu.companion().meleeAttack().minDamage());
+            assertEquals(8, shifu.companion().meleeAttack().maxDamage());
+            assertEquals("Tigress", shifu.companion().subject());
+            assertEquals("Tigress", shifu.companion().object());
+        }
+    }
+
+    @Test
+    void nonShifuKeepsTheDefaultWeaponAndCompanion() {
+        GameSession other = newGame("Shifu2", Difficulty.UNDERGRADUATE);
+        Weapon weapon = other.player().weapon();
+
+        assertEquals(Weapon.Kind.DAGGER, weapon.kind());
+        assertEquals(0, weapon.upgrade());
+        assertEquals("+0 dagger", weapon.name(other.identification()));
+        assertTrue(other.recruitCompanion());
+        assertEquals(Companion.NAME, other.companion().name());
+        assertEquals(Companion.BASE_HP, other.companion().maxHp());
+        assertEquals(Companion.BASE_MIN_DAMAGE, other.companion().meleeAttack().minDamage());
+        assertEquals(Companion.BASE_MAX_DAMAGE, other.companion().meleeAttack().maxDamage());
+    }
+
+    @Test
+    void tigressKeepsHerNameAndStatsAfterRestingAndRejoining() {
+        GameSession shifu = newGame("SHIFU", Difficulty.UNDERGRADUATE);
+        assertTrue(shifu.recruitCompanion());
+        shifu.companionKnockedOut();
+
+        shifu.changeFloor(1);
+        shifu.changeFloor(0);
+
+        assertEquals("Tigress", shifu.companion().name());
+        assertEquals(35, shifu.companion().maxHp());
+        assertEquals(5, shifu.companion().meleeAttack().minDamage());
+        assertEquals(8, shifu.companion().meleeAttack().maxDamage());
+        assertFalse(shifu.isCompanionResting());
+    }
+
+    @Test
     void shopPurchasesAndSalesAreRecordedWithoutAdvancingTurns() {
         Item item = game.shop().stock().get(0);
         game.player().addGold(Shop.buyPrice(item));
@@ -197,5 +243,18 @@ class GameSessionTest {
         assertFalse(result.performed());
         assertEquals(0, game.turn());
         assertTrue(events.stream().anyMatch(event -> event.type() == GameEvent.Type.GAME_OVER));
+    }
+
+    private GameSession newGame(String name, Difficulty difficulty) {
+        FixedFloorSource source = new FixedFloorSource()
+                .add("Hub",
+                        "#######",
+                        "#@.+.>#",
+                        "#######")
+                .add("Below",
+                        "#####",
+                        "#<..#",
+                        "#####");
+        return new GameSession(1L, source, name, difficulty);
     }
 }

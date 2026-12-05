@@ -43,10 +43,10 @@ public final class Examiner {
             parts.add("That's you, " + player.name() + ": level " + player.level() + ", " + player.hp() + " of "
                     + player.maxHp() + " HP" + effectsOf(player.effects().active()) + ".");
         }
-        Companion doc = session.companion();
-        if (doc != null && doc.position().equals(p)) {
-            parts.add("Doc, your black-and-gold tiger cub (" + doc.hp() + "/" + doc.maxHp() + " HP, "
-                    + doc.kills() + " monsters defeated).");
+        Companion companion = session.companion();
+        if (companion != null && companion.position().equals(p)) {
+            parts.add(companion.name() + ", your black-and-gold tiger cub (" + companion.hp() + "/"
+                    + companion.maxHp() + " HP, " + companion.kills() + " monsters defeated).");
         }
         Monster monster = session.monsterAt(p);
         if (monster != null) {

@@ -15,32 +15,34 @@ import javafx.scene.input.KeyCode;
  */
 final class InputMapper {
 
-    /** Help text listing the controls, shown in the side panel. */
-    static final String CONTROLS = String.join("\n",
-            "Move / attack   arrow keys or W A S D (walk into a monster to attack it)",
-            "Diagonals       Q E Z C, or the numeric keypad",
-            "Wait / rest     Space",
-            "Close a door    X",
-            "Search          F   (for secret doors and hidden traps; may take a few tries)",
-            "Talk            walk into a character",
-            "Stairs          >  down     <  up      (or Page Down / Page Up)",
-            "",
-            "Pick up         G",
-            "Use an item     U, then its letter  (wield, wear, drink, read, eat, zap a wand)",
-            "Swap with Doc   walk into Doc",
-            "Throw           T, then its letter  (at the nearest monster in view)",
-            "Drop            R, then its letter",
-            "Quest journal   J",
-            "Music / sound   M / N to switch on or off (F2 / F3 on the title screen)",
-            "Examine         L, then move the cursor; describes whatever is there (L or Esc to stop)",
-            "",
-            "In the shop     letter = buy,  Tab = switch to selling,  Esc = leave",
-            "Choosing a perk 1, 2 or 3",
-            "",
-            "Help            ? or F1  (Tab switches between Controls and Symbols)",
-            "Close / cancel  Esc              Save and quit to title   Esc");
-
     private InputMapper() {
+    }
+
+    /** @return help text listing controls, with the current companion's name */
+    static String controls(String companionName) {
+        return String.join("\n",
+                "Move / attack   arrow keys or W A S D (walk into a monster to attack it)",
+                "Diagonals       Q E Z C, or the numeric keypad",
+                "Wait / rest     Space",
+                "Close a door    X",
+                "Search          F   (for secret doors and hidden traps; may take a few tries)",
+                "Talk            walk into a character",
+                "Stairs          >  down     <  up      (or Page Down / Page Up)",
+                "",
+                "Pick up         G",
+                "Use an item     U, then its letter  (wield, wear, drink, read, eat, zap a wand)",
+                "Swap with " + companionName + "   walk into " + companionName,
+                "Throw           T, then its letter  (at the nearest monster in view)",
+                "Drop            R, then its letter",
+                "Quest journal   J",
+                "Music / sound   M / N to switch on or off (F2 / F3 on the title screen)",
+                "Examine         L, then move the cursor; describes whatever is there (L or Esc to stop)",
+                "",
+                "In the shop     letter = buy,  Tab = switch to selling,  Esc = leave",
+                "Choosing a perk 1, 2 or 3",
+                "",
+                "Help            ? or F1  (Tab switches between Controls and Symbols)",
+                "Close / cancel  Esc              Save and quit to title   Esc");
     }
 
     /**

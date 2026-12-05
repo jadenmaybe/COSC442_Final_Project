@@ -23,7 +23,7 @@ public enum Achievement {
     TUITION_PAID("Tuition Paid", "Carry 1,000 gold at once."),
     WORKS_ON_MY_MACHINE("Works on My Machine", "Equip a cursed item."),
     EDGE_CASES("Edge Cases", "Set off five traps in one run and live to tell of it."),
-    TIGER_PRIDE("Tiger Pride", "Let Doc defeat ten monsters in one run.");
+    TIGER_PRIDE("Tiger Pride", "Let your tiger companion defeat ten monsters in one run.");
 
     private final String title;
     private final String description;

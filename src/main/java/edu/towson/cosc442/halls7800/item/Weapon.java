@@ -85,6 +85,7 @@ public class Weapon extends EquippableItem {
     }
 
     private final Kind kind;
+    private final String displayNameOverride;
 
     /**
      * @param kind the weapon kind
@@ -92,8 +93,19 @@ public class Weapon extends EquippableItem {
      * @param known whether the upgrade level is known
      */
     public Weapon(Kind kind, int upgrade, boolean known) {
+        this(kind, upgrade, known, null);
+    }
+
+    /**
+     * @param kind the weapon kind
+     * @param upgrade upgrade level (negative = cursed)
+     * @param known whether the upgrade level is known
+     * @param displayNameOverride an optional display name that does not change the weapon's mechanics
+     */
+    public Weapon(Kind kind, int upgrade, boolean known, String displayNameOverride) {
         super(upgrade, known);
         this.kind = Objects.requireNonNull(kind, "kind");
+        this.displayNameOverride = displayNameOverride;
     }
 
     /** @return the weapon kind */
@@ -103,7 +115,7 @@ public class Weapon extends EquippableItem {
 
     @Override
     protected String kindName() {
-        return kind.displayName;
+        return displayNameOverride == null ? kind.displayName : displayNameOverride;
     }
 
     @Override
@@ -140,6 +152,6 @@ public class Weapon extends EquippableItem {
 
     @Override
     protected Item copyWithQuantity(int newQuantity) {
-        return new Weapon(kind, upgrade(), isKnown());
+        return new Weapon(kind, upgrade(), isKnown(), displayNameOverride);
     }
 }

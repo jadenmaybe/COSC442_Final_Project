@@ -11,28 +11,28 @@ import edu.towson.cosc442.halls7800.world.Terrain;
 import java.util.List;
 
 /**
- * Doc's decisions, in priority order:
+ * The companion's decisions, in priority order:
  * <ol>
  *   <li>attack an adjacent monster;</li>
  *   <li>if healthy, chase the nearest monster the player can see within {@link #HUNT_RANGE};</li>
  *   <li>otherwise stay within {@link #FOLLOW_DISTANCE} tiles of the player.</li>
  * </ol>
- * Doc ignores sleeping monsters unless they are adjacent, so Doc will not wake a whole room.
+ * The companion ignores sleeping monsters unless they are adjacent, so it will not wake a whole room.
  */
 public final class CompanionAi {
 
-    /** Doc chases monsters up to this far away. */
+    /** The companion chases monsters up to this far away. */
     public static final int HUNT_RANGE = 6;
-    /** Doc tries to stay at most this far from the player. */
+    /** The companion tries to stay at most this far from the player. */
     public static final int FOLLOW_DISTANCE = 2;
-    /** Below this HP percentage Doc stops chasing and stays close. */
+    /** Below this HP percentage the companion stops chasing and stays close. */
     public static final int CAUTIOUS_HP_PERCENT = 30;
 
     private CompanionAi() {
     }
 
     /**
-     * Runs one of Doc's turns.
+     * Runs one of the companion's turns.
      *
      * @param doc the companion
      * @param session the game

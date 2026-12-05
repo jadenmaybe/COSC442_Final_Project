@@ -28,7 +28,10 @@ final class SymbolLegend {
     }
 
     /** One legend row: a group heading or a symbol with its label. */
-    private record Entry(String label, Painter painter) {
+    private record Entry(String label, Painter painter, boolean companionLabel) {
+        private Entry(String label, Painter painter) {
+            this(label, painter, false);
+        }
     }
 
     private static final Position ORIGIN = new Position(0, 0);
@@ -42,10 +45,10 @@ final class SymbolLegend {
         Monster awake = new Monster(MonsterType.OFF_BY_ONE_GOBLIN, ORIGIN, false);
         Monster asleep = new Monster(MonsterType.GIANT_RAT, ORIGIN, true);
         Monster boss = new Monster(MonsterType.SPAGHETTI_HYDRA, ORIGIN, false);
-        Companion doc = new Companion(ORIGIN);
+        Companion companion = new Companion(ORIGIN);
         e.add(heading("Characters"));
         e.add(new Entry("You", TileRenderer::drawPlayer));
-        e.add(new Entry("Doc, your tiger cub", (g, x, y, s) -> TileRenderer.drawCompanion(g, doc, x, y, s)));
+        e.add(new Entry("", (g, x, y, s) -> TileRenderer.drawCompanion(g, companion, x, y, s), true));
         e.add(npc("A person (walk in to talk)", Npc.Role.ARCHIVIST));
         e.add(new Entry("Monster (letter = kind)", (g, x, y, s) -> TileRenderer.drawMonster(g, awake, x, y, s)));
         e.add(new Entry("Sleeping monster (z)", (g, x, y, s) -> TileRenderer.drawMonster(g, asleep, x, y, s)));
@@ -117,7 +120,7 @@ final class SymbolLegend {
      * @param width area width
      * @param height area height
      */
-    static void draw(GraphicsContext g, double width, double height) {
+    static void draw(GraphicsContext g, double width, double height, String companionName) {
         g.setFill(Color.web("#0b0b10", 0.95));
         g.fillRect(20, 20, width - 40, height - 40);
         g.setFill(Color.web("#f2c14e"));
@@ -144,7 +147,8 @@ final class SymbolLegend {
             entry.painter().paint(g, x, y, icon);
             g.setFill(Color.web("#f4f4f8"));
             g.setFont(labelFont);
-            g.fillText(entry.label(), x + icon + 10, y + icon * 0.65);
+            String label = entry.companionLabel() ? companionName + ", your tiger cub" : entry.label();
+            g.fillText(label, x + icon + 10, y + icon * 0.65);
         }
         g.setFill(Color.web("#a8a4b8"));
         g.setFont(Font.font("Monospaced", 12));

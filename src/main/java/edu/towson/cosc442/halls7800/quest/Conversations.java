@@ -306,7 +306,7 @@ public final class Conversations {
         player.applyEffect(EffectType.SHIELDED, 30, 10);
         String cub = session.recruitCompanion()
                 ? " A black-and-gold tiger cub tumbles out from behind the statue and falls in at your heels. "
-                        + "Doc has joined you!"
+                        + session.companionName() + " has joined you!"
                 : "";
         return "You rub the black-and-gold tiger statue's nose for luck. A warm roar echoes through the Atrium. "
                 + "Go Tigers! You feel ready for anything." + cub;

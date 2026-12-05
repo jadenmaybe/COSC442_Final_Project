@@ -5,38 +5,68 @@ import edu.towson.cosc442.halls7800.engine.GameSession;
 import edu.towson.cosc442.halls7800.world.Position;
 
 /**
- * Doc, a black-and-gold tiger cub who joins the player after they rub the Atrium's tiger statue.
- * Doc follows the player between floors and attacks nearby monsters. Doc grows stronger as the
- * player levels up. Monsters may attack Doc; a knocked-out Doc retreats to the Atrium to rest
- * and rejoins the next time the player is there.
+ * A black-and-gold tiger cub who joins the player after they rub the Atrium's tiger statue.
+ * The companion follows the player between floors and attacks nearby monsters, growing stronger
+ * as the player levels up. Monsters may attack the companion; a knocked-out companion retreats
+ * to the Atrium to rest and rejoins the next time the player is there.
  */
 public class Companion extends Creature {
 
-    /** The cub's name. */
+    /** The default cub's name. */
     public static final String NAME = "Doc";
+    /** The Shifu Easter egg's cub name. */
+    public static final String TIGRESS_NAME = "Tigress";
     /** HP at player level 1. */
     public static final int BASE_HP = 20;
+    /** HP at player level 1 for Tigress. */
+    public static final int TIGRESS_BASE_HP = 35;
+    /** Minimum attack damage at player level 1. */
+    public static final int BASE_MIN_DAMAGE = 2;
+    /** Maximum attack damage at player level 1. */
+    public static final int BASE_MAX_DAMAGE = 5;
+    /** Minimum attack damage at player level 1 for Tigress. */
+    public static final int TIGRESS_MIN_DAMAGE = 5;
+    /** Maximum attack damage at player level 1 for Tigress. */
+    public static final int TIGRESS_MAX_DAMAGE = 8;
     /** Extra maximum HP per player level above 1. */
     public static final int HP_PER_LEVEL = 3;
-    /** Turns between Doc's natural healing of 1 HP. */
+    /** Turns between the companion's natural healing of 1 HP. */
     public static final int REGEN_INTERVAL = 5;
 
+    private final int baseMinDamage;
+    private final int baseMaxDamage;
     private int level = 1;
     private int kills;
     private int turnsSinceRegen;
 
     /**
-     * @param position where Doc appears
+     * @param position where the companion appears
      */
     public Companion(Position position) {
-        super(NAME, position, BASE_HP);
+        this(position, NAME, BASE_HP, BASE_MIN_DAMAGE, BASE_MAX_DAMAGE);
+    }
+
+    /**
+     * @param position where the companion appears
+     * @param name the companion's display name
+     * @param baseHp the companion's maximum HP at player level 1
+     * @param minDamage the companion's minimum attack damage at player level 1
+     * @param maxDamage the companion's maximum attack damage at player level 1
+     */
+    public Companion(Position position, String name, int baseHp, int minDamage, int maxDamage) {
+        super(name, position, baseHp);
+        if (minDamage < 0 || maxDamage < minDamage) {
+            throw new IllegalArgumentException("Invalid companion damage range " + minDamage + "-" + maxDamage);
+        }
+        this.baseMinDamage = minDamage;
+        this.baseMaxDamage = maxDamage;
         setBaseAccuracy(6);
         setBaseEvasion(5);
         setBaseArmor(1);
     }
 
     /**
-     * Grows Doc to match the player's level.
+     * Grows the companion to match the player's level.
      *
      * @param playerLevel the player's current level
      */
@@ -49,7 +79,7 @@ public class Companion extends Creature {
         }
     }
 
-    /** @return the level Doc has grown to */
+    /** @return the level the companion has grown to */
     public int level() {
         return level;
     }
@@ -62,31 +92,31 @@ public class Companion extends Creature {
     @Override
     public AttackProfile meleeAttack() {
         int bonus = level / 3;
-        return AttackProfile.basic(accuracy(), 2 + bonus, 5 + bonus, 8, "bite");
+        return AttackProfile.basic(accuracy(), baseMinDamage + bonus, baseMaxDamage + bonus, 8, "bite");
     }
 
     @Override
     public String subject() {
-        return NAME;
+        return name();
     }
 
     @Override
     public String object() {
-        return NAME;
+        return name();
     }
 
-    /** @return monsters Doc has defeated */
+    /** @return monsters the companion has defeated */
     public int kills() {
         return kills;
     }
 
-    /** Records one monster defeated by Doc. */
+    /** Records one monster defeated by the companion. */
     public void recordKill() {
         kills++;
     }
 
     /**
-     * Heals 1 HP every {@link #REGEN_INTERVAL} of Doc's turns.
+     * Heals 1 HP every {@link #REGEN_INTERVAL} of the companion's turns.
      */
     void regenerate() {
         turnsSinceRegen++;

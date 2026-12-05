@@ -55,10 +55,14 @@ import java.util.TreeMap;
  */
 public class GameSession {
 
+    private static final String SHIFU_NAME = "Shifu";
+
     private final long seed;
     private final FloorSource floorSource;
     private final Map<Integer, Floor> floors = new TreeMap<>();
     private final Player player;
+    private final boolean shifuEasterEgg;
+    private final String companionName;
     private final TurnScheduler scheduler = new TurnScheduler();
     private final EventBus events = new EventBus();
     private final MessageLog log = new MessageLog(GameRules.MESSAGE_LOG_CAPACITY);
@@ -107,6 +111,8 @@ public class GameSession {
         this.identification = new Identification(rng(RandomStream.IDENTIFY));
         this.floor = obtainFloor(GameRules.HUB_DEPTH);
         this.player = new Player(playerName, floor.entrance());
+        this.shifuEasterEgg = SHIFU_NAME.equalsIgnoreCase(player.name().trim());
+        this.companionName = shifuEasterEgg ? Companion.TIGRESS_NAME : Companion.NAME;
         giveStartingKit();
         quests.get(Quest.Id.DIPLOMA).start();
         if (difficulty.bonusHp() != 0) {
@@ -262,7 +268,7 @@ public class GameSession {
             companion.recordKill();
         }
         if (killer != null && (killer.isPlayer() || byCompanion)) {
-            message((byCompanion ? Companion.NAME + " defeats " : "You defeat ") + monster.object() + ".");
+            message((byCompanion ? killer.name() + " defeats " : "You defeat ") + monster.object() + ".");
             player.recordKill();
             stats.recordKill(monster.type());
             quests.onMonsterKilled(monster.type());
@@ -387,32 +393,46 @@ public class GameSession {
 
     // ----- the companion -----
 
-    /** @return Doc the tiger cub, or {@code null} if Doc has not joined (or is resting) */
+    /** @return the tiger cub, or {@code null} if the companion has not joined (or is resting) */
     public Companion companion() {
         return companion;
     }
 
-    /** @return {@code true} if Doc was knocked out and is resting in the Atrium */
+    /** @return the companion's name, whether active or resting */
+    public String companionName() {
+        return companionName;
+    }
+
+    /** @return {@code true} if the companion was knocked out and is resting in the Atrium */
     public boolean isCompanionResting() {
         return companionResting;
     }
 
     /**
-     * Brings Doc into the party beside the player. Does nothing if Doc is already here or resting.
+     * Brings the tiger cub into the party beside the player. Does nothing if the companion is
+     * already here or resting.
      *
-     * @return {@code true} if Doc joined
+     * @return {@code true} if the companion joined
      */
     public boolean recruitCompanion() {
         if (companion != null || companionResting) {
             return false;
         }
-        companion = new Companion(player.position());
+        companion = createCompanion(player.position());
         companion.syncLevel(player.level());
         placeCompanionNear(player.position());
         return true;
     }
 
-    /** Doc has been knocked out: Doc leaves the floor and waits in the Atrium. */
+    private Companion createCompanion(Position position) {
+        if (shifuEasterEgg) {
+            return new Companion(position, companionName, Companion.TIGRESS_BASE_HP,
+                    Companion.TIGRESS_MIN_DAMAGE, Companion.TIGRESS_MAX_DAMAGE);
+        }
+        return new Companion(position);
+    }
+
+    /** The companion has been knocked out and waits in the Atrium to rest. */
     public void companionKnockedOut() {
         if (companion == null) {
             return;
@@ -420,7 +440,7 @@ public class GameSession {
         scheduler.remove(companion);
         companion = null;
         companionResting = true;
-        message(Companion.NAME + " yelps and scampers back up to the Atrium to rest.");
+        message(companionName + " yelps and scampers back up to the Atrium to rest.");
     }
 
     private void placeCompanionNear(Position center) {
@@ -435,7 +455,7 @@ public class GameSession {
         if (spot == null) {
             companion = null;
             companionResting = true;
-            message(Companion.NAME + " can't squeeze in beside you and heads back to the Atrium.");
+            message(companionName + " can't squeeze in beside you and heads back to the Atrium.");
             return;
         }
         companion.setPosition(spot);
@@ -581,7 +601,11 @@ public class GameSession {
     }
 
     private void giveStartingKit() {
-        for (Item item : itemGenerator.startingKit()) {
+        for (Item startingItem : itemGenerator.startingKit()) {
+            Item item = startingItem;
+            if (shifuEasterEgg && startingItem instanceof Weapon) {
+                item = new Weapon(Weapon.Kind.SPEAR, 1, true, "staff");
+            }
             player.inventory().add(item);
             identification.identify(item);
             if (item instanceof Weapon w && player.weapon() == null) {
@@ -646,9 +670,9 @@ public class GameSession {
         scheduleMonstersOnCurrentFloor();
         if (companionResting && targetDepth == GameRules.HUB_DEPTH) {
             companionResting = false;
-            companion = new Companion(arrival);
+            companion = createCompanion(arrival);
             companion.syncLevel(player.level());
-            message(Companion.NAME + " bounds over from the tiger statue, fully rested!");
+            message(companion.name() + " bounds over from the tiger statue, fully rested!");
         }
         if (companion != null) {
             placeCompanionNear(arrival);

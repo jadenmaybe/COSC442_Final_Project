@@ -56,7 +56,7 @@ public record MoveCommand(Direction direction) implements Command {
         if (doc != null && doc.position().equals(target) && floor.canStep(from, actual, false)) {
             doc.setPosition(from);
             session.moveCreature(player, target);
-            return CommandResult.acted(cost, "You swap places with " + Companion.NAME + ".");
+            return CommandResult.acted(cost, "You swap places with " + doc.name() + ".");
         }
         Npc npc = session.npcAt(target);
         if (npc != null && !stumbled) {
