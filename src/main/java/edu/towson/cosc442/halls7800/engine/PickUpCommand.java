@@ -29,7 +29,7 @@ public final class PickUpCommand implements Command {
         if (item instanceof Gold gold) {
             session.contents().removeItem(here, gold);
             player.addGold(gold.quantity());
-            session.stats().addGoldCollected(gold.quantity());
+            session.recordGoldCollected(gold.quantity());
             session.signal(GameEvent.Type.GOLD_PICKED_UP, here);
             return CommandResult.acted(player.actionCost(), "You pick up " + gold.quantity() + " gold.");
         }

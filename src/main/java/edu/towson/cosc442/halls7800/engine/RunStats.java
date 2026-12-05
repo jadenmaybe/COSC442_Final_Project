@@ -120,4 +120,29 @@ public class RunStats {
     public String causeOfDeath() {
         return causeOfDeath;
     }
+
+    Snapshot snapshot() {
+        return new Snapshot(kills, damageDealt, damageTaken, potionsDrunk, scrollsRead, goldCollected,
+                trapsTriggered, bossesDefeated, causeOfDeath);
+    }
+
+    public record Snapshot(Map<MonsterType, Integer> killsByType, int damageDealt, int damageTaken,
+                           int potionsDrunk, int scrollsRead, int goldCollected, int trapsTriggered,
+                           int bossesDefeated, String causeOfDeath) {
+
+        public Snapshot {
+            EnumMap<MonsterType, Integer> copy = new EnumMap<>(MonsterType.class);
+            copy.putAll(killsByType);
+            killsByType = Collections.unmodifiableMap(copy);
+        }
+
+        /** @return total monsters defeated */
+        public int totalKills() {
+            int total = 0;
+            for (int count : killsByType.values()) {
+                total += count;
+            }
+            return total;
+        }
+    }
 }

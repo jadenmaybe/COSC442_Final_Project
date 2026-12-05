@@ -36,7 +36,7 @@ public final class Traps {
      */
     public static void trigger(GameSession session, Trap trap) {
         trap.reveal();
-        session.stats().recordTrap();
+        session.recordTrapTriggered();
         session.signal(GameEvent.Type.TRAP_TRIGGERED, session.player().position());
         Player player = session.player();
         int depth = session.depth();

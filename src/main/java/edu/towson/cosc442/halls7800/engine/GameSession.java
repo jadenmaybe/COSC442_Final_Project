@@ -474,9 +474,35 @@ public class GameSession {
         return difficulty;
     }
 
-    /** @return statistics collected so far */
-    public RunStats stats() {
-        return stats;
+    /** @return an immutable snapshot of the statistics collected so far */
+    public RunStats.Snapshot stats() {
+        return stats.snapshot();
+    }
+
+    /** @param amount damage dealt by the player */
+    public void recordDamageDealt(int amount) {
+        stats.addDamageDealt(amount);
+    }
+
+    /** @param amount damage taken by the player */
+    public void recordDamageTaken(int amount) {
+        stats.addDamageTaken(amount);
+    }
+
+    void recordGoldCollected(int amount) {
+        stats.addGoldCollected(amount);
+    }
+
+    void recordPotionConsumed() {
+        stats.recordPotion();
+    }
+
+    void recordScrollRead() {
+        stats.recordScroll();
+    }
+
+    void recordTrapTriggered() {
+        stats.recordTrap();
     }
 
     /**

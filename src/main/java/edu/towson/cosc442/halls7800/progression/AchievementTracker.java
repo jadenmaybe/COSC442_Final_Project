@@ -59,7 +59,7 @@ public class AchievementTracker {
      * @param session the game
      */
     public void check(GameSession session) {
-        RunStats stats = session.stats();
+        RunStats.Snapshot stats = session.stats();
         if (session.isTutorial()) {
             if (session.phase() == GamePhase.VICTORY) {
                 unlock(session, Achievement.ORIENTATION);

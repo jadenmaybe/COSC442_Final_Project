@@ -70,6 +70,18 @@ class GameSessionTest {
     }
 
     @Test
+    void statsReturnsAnImmutableSnapshot() {
+        game.recordGoldCollected(5);
+        RunStats.Snapshot stats = game.stats();
+
+        game.recordGoldCollected(3);
+
+        assertEquals(5, stats.goldCollected());
+        assertEquals(8, game.stats().goldCollected());
+        assertThrows(UnsupportedOperationException.class, () -> stats.killsByType().clear());
+    }
+
+    @Test
     void recordsCommandConsumedBySnareStun() {
         game.contents().addTrap(new Position(2, 1), new Trap(Trap.Type.SNARE, true));
 

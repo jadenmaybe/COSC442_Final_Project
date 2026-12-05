@@ -129,7 +129,7 @@ public record UseItemCommand(int slot) implements Command {
     private static CommandResult drink(GameSession session, Player player, Potion potion) {
         Potion.Kind kind = potion.kind();
         player.inventory().removeOne(potion);
-        session.stats().recordPotion();
+        session.recordPotionConsumed();
         session.signal(GameEvent.Type.POTION_DRUNK, player.position());
         boolean newlyKnown = session.identification().learn(kind);
         String effect = switch (kind) {
@@ -189,7 +189,7 @@ public record UseItemCommand(int slot) implements Command {
         }
         Scroll.Kind kind = scroll.kind();
         player.inventory().removeOne(scroll);
-        session.stats().recordScroll();
+        session.recordScrollRead();
         session.signal(GameEvent.Type.SCROLL_READ, player.position());
         boolean newlyKnown = session.identification().learn(kind);
         String effect = switch (kind) {

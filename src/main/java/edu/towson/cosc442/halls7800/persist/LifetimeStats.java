@@ -42,7 +42,7 @@ public class LifetimeStats {
         if (session.isTutorial()) {
             return;
         }
-        RunStats stats = session.stats();
+        RunStats.Snapshot stats = session.stats();
         runs++;
         if (session.phase() == GamePhase.VICTORY) {
             wins++;

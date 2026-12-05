@@ -100,7 +100,7 @@ public final class ReplayTool {
     }
 
     private static void printSummary(PrintStream out, Path file, RunRecord record, GameSession session, int applied) {
-        RunStats stats = session.stats();
+        RunStats.Snapshot stats = session.stats();
         out.println("The Halls of 7800 - replay of " + file);
         out.println("Adventurer: " + record.playerName() + "   Difficulty: " + record.difficulty().title()
                 + "   Seed: " + record.seed());

@@ -57,9 +57,9 @@ public final class Combat {
             session.signal(result.hit() ? GameEvent.Type.ATTACK_HIT : GameEvent.Type.ATTACK_MISSED, defender.position());
         }
         if (attacker.isPlayer()) {
-            session.stats().addDamageDealt(result.damage());
+            session.recordDamageDealt(result.damage());
         } else if (defender.isPlayer()) {
-            session.stats().addDamageTaken(result.damage());
+            session.recordDamageTaken(result.damage());
         }
 
         if (defender instanceof Monster monster && monster.isAlive()) {

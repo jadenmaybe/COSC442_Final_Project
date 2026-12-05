@@ -46,7 +46,7 @@ public final class ScoreCalculator {
         if (session.isTutorial()) {
             return 0;
         }
-        RunStats stats = session.stats();
+        RunStats.Snapshot stats = session.stats();
         int base = DEPTH_POINTS * session.deepestReached()
                 + XP_POINTS * session.player().experience()
                 + stats.goldCollected()

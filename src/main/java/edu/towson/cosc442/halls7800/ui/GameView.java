@@ -443,7 +443,7 @@ public class GameView extends BorderPane implements Screen {
 
     private void drawEndBanner(GraphicsContext g, double width, double height) {
         boolean won = session.phase() == GamePhase.VICTORY;
-        RunStats stats = session.stats();
+        RunStats.Snapshot stats = session.stats();
         String title = session.isTutorial() ? "ORIENTATION COMPLETE"
                 : won ? "YOU HAVE EARNED THE DIPLOMA" : "YOU HAVE FALLEN";
         List<String> lines = new ArrayList<>();
