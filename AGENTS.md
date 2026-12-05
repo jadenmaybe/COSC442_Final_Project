@@ -21,6 +21,14 @@
   - macOS/Linux: `./mvnw -B test-compile org.pitest:pitest-maven:mutationCoverage`
 - Run `git diff --check`. Report checks that were not run and why.
 
+### Test selection and design
+
+- Prioritize high-impact, under-tested behavior, especially shared commands or workflows whose defects can affect multiple gameplay systems. Use known defects and current coverage or mutation reports as evidence; treat baseline metrics as dated snapshots.
+- Write focused Arrange–Act–Assert tests for success and rejection paths. Cover meaningful boundaries and assert observable state, including that rejected actions preserve relevant items, health, position, resources, and turns.
+- Use `@CsvSource` for simple cases with the same setup and assertions; use `@MethodSource` for derived boundaries or richer fixtures. Keep tests for semantically different behaviors separate.
+- Use `GameSession.submit` when verifying command integration, such as turn costs or scheduler behavior; call `execute` directly when isolating command behavior from end-of-turn effects.
+- Prefer fixed maps and seeded or scripted randomness. Fuzz only bounded, repeatable inputs, asserting general invariants rather than specific random outcomes.
+
 ## Behavioral and test integrity
 
 - Treat existing tests as behavioral requirements. Do not weaken, remove, skip, or disable tests just to make a build pass.
