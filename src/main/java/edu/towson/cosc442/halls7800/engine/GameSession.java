@@ -840,9 +840,12 @@ public class GameSession {
         return events;
     }
 
-    /** @return the message log */
-    public MessageLog messages() {
-        return log;
+    /**
+     * @param count maximum number of entries to return
+     * @return recent messages, oldest first, as an immutable snapshot
+     */
+    public List<MessageLog.Entry> recentMessages(int count) {
+        return List.copyOf(log.recent(count));
     }
 
     /** @return the player's sight radius in tiles */

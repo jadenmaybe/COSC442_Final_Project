@@ -57,6 +57,19 @@ class GameSessionTest {
     }
 
     @Test
+    void recentMessagesReturnsAnImmutableSnapshot() {
+        game.message("A message.");
+
+        List<MessageLog.Entry> recent = game.recentMessages(1);
+
+        assertEquals("A message.", recent.get(0).text());
+        assertThrows(UnsupportedOperationException.class, recent::clear);
+        game.message("Another message.");
+        assertEquals(1, recent.size());
+        assertEquals("Another message.", game.recentMessages(1).get(0).text());
+    }
+
+    @Test
     void recordsCommandConsumedBySnareStun() {
         game.contents().addTrap(new Position(2, 1), new Trap(Trap.Type.SNARE, true));
 

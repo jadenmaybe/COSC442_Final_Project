@@ -346,7 +346,7 @@ public class GameView extends BorderPane implements Screen {
         } else {
             promptLabel.setText(pending == ItemAction.NONE ? "" : pending.prompt + " (letter, Esc to cancel)");
         }
-        List<MessageLog.Entry> recent = session.messages().recent(LOG_LINES);
+        List<MessageLog.Entry> recent = session.recentMessages(LOG_LINES);
         for (int i = 0; i < LOG_LINES; i++) {
             int index = i - (LOG_LINES - recent.size());
             logLines.get(i).setText(index >= 0 ? recent.get(index).display() : "");
