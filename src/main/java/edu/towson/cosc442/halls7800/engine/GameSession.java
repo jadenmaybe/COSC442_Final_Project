@@ -830,8 +830,12 @@ public class GameSession {
         return turn;
     }
 
-    /** @return the turn scheduler */
-    public TurnScheduler scheduler() {
+    /** @return {@code true} if the actor is in the turn schedule */
+    public boolean isActorScheduled(Actor actor) {
+        return scheduler.contains(actor);
+    }
+
+    TurnScheduler scheduler() {
         return scheduler;
     }
 

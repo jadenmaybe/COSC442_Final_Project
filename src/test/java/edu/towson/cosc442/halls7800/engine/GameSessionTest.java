@@ -123,7 +123,7 @@ class GameSessionTest {
         game.killMonster(monster, null);
 
         assertFalse(game.monsters().contains(monster));
-        assertFalse(game.scheduler().contains(monster));
+        assertFalse(game.isActorScheduled(monster));
     }
 
     @Test
