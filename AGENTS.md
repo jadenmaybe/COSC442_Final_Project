@@ -29,6 +29,15 @@
 - Use `GameSession.submit` when verifying command integration, such as turn costs or scheduler behavior; call `execute` directly when isolating command behavior from end-of-turn effects.
 - Prefer fixed maps and seeded or scripted randomness. Fuzz only bounded, repeatable inputs, asserting general invariants rather than specific random outcomes.
 
+### SpotBugs triage and remediation
+
+- Treat SpotBugs findings as leads to investigate, not automatic proof of defects. Check the rule, source, callers, and relevant domain invariants before changing code.
+- Classify each finding as a confirmed issue, false positive, or intentional accepted risk. Record the evidence and rationale; do not suppress or dismiss findings without review.
+- For mutable-reference findings, trace who can mutate the object and which invariants are affected. Prefer detached immutable snapshots or dedicated read-only wrappers that do not expose the mutable implementation; route updates through narrow methods on the owning class.
+- Add focused tests for encapsulation changes, including snapshot isolation and collection immutability, while preserving gameplay, scoring, and replay behavior.
+- For broad warnings such as constructor exceptions, consider the application’s actual threat model. Avoid widespread refactoring solely to silence a theoretical warning; if retained, document it as accepted risk rather than calling it a false positive unless the rule truly does not apply.
+- Run SpotBugs against freshly compiled classes and verify the current `target/spotbugsSarif.json`. A local scan does not close GitHub Code Scanning alerts; confirm closure only after a fresh SARIF upload or an explicit dismissal with a documented reason.
+
 ## Behavioral and test integrity
 
 - Treat existing tests as behavioral requirements. Do not weaken, remove, skip, or disable tests just to make a build pass.
